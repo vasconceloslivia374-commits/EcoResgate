@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoResgate - O App de Comida Sustentável</title>
+    <style>
+        :root {
+            --neon-green: #39ff14;
+            --neon-pink: #ff00ff;
+            --neon-blue: #00d4ff;
+            --bg-dark: #0a0a0a;
+            --card-bg: #1a1a1a;
+            --gold: #ffcc00;
+        }
+
+        * { box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Moldura Mobile */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            border-left: 2px solid #333;
+            border-right: 2px solid #333;
+            background: linear-gradient(to bottom, #0a0a0a, #151515);
+        }
+
+        /* Header de Status */
+        header {
+            padding: 15px;
+            background: #222;
+            border-bottom: 3px solid var(--neon-green);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .points { color: var(--gold); }
+        .cash { color: var(--neon-blue); }
+
+        /* Navegação */
+        nav {
+            display: flex;
+            background: #111;
+            border-bottom: 1px solid #333;
+        }
+
+        nav button {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        nav button.active {
+            color: var(--neon-pink);
+            border-bottom: 3px solid var(--neon-pink);
+        }
+
+        /* Conteúdo das Abas */
+        .page { display: none; padding: 15px; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Cardápio e Itens */
+        .category-title {
+            font-size: 0.9rem;
+            color: var(--neon-green);
+            border-left: 4px solid var(--neon-green);
+            padding-left: 10px;
+            margin: 20px 0 10px;
+        }
+
+        .food-card {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .resgate-border { border: 2px dashed var(--gold) !important; }
+
+        .info h4 { margin: 0; font-size: 1rem; }
+        .info p { margin: 4px 0; font-size: 0.7rem; color: #888; }
+
+        .price-tag { text-align: right; }
+        .old-price { text-decoration: line-through; font-size: 0.7rem; color: #666; }
+        .new-price { color: var(--neon-green); font-weight: bold; display: block; }
+
+        /* Botões Retro */
+        .btn-buy {
+            background: var(--neon-green);
+            border: none;
+            padding: 8px 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            box-shadow: 3px 3px 0 #1a6d0a;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .btn-resgate { background: var(--gold); box-shadow: 3px 3px 0 #a38200; }
+
+        /* Carrinho */
+        #cart-count { color: var(--neon-pink); font-weight: bold; }
+
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.6rem;
+            color: #444;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="status-row">
+            <span>PONTOS: <span id="xp-points" class="points">1240</span> XP</span>
+            <span>CARTEIRA: <span class="cash">R$ 54,00</span></span>
+        </div>
+        <h2 style="margin: 10px 0 0; font-size: 1.2rem; color: var(--neon-green); text-align: center;">RESGATE ARCADE v2</h2>
+    </header>
+
+    <nav>
+        <button id="btn-loja" class="active" onclick="showPage('loja')">LOJA</button>
+        <button id="btn-carrinho" onclick="showPage('carrinho')">CARRINHO (<span id="cart-qty">0</span>)</button>
+        <button id="btn-perfil" onclick="showPage('perfil')">PERFIL</button>
+    </nav>
+
+    <div id="page-loja" class="page active">
+        <div class="category-title">MISSÕES DE RESGATE (70% OFF)</div>
+        
+        <div class="food-card resgate-border">
+            <div class="info">
+                <h4>Caixa Surpresa Café</h4>
+                <p>3 Doces + 2 Pães (Sobra do dia)</p>
+                <div class="price-tag" style="text-align: left; margin-top: 5px;">
+                    <span class="old-price">R$ 35,00</span>
+                    <span class="new-price">R$ 10,50</span>
+                </div>
+            </div>
+            <button class="btn-buy btn-resgate" onclick="addToCart('Caixa Café', 10.50, 50)">RESGATAR</button>
+        </div>
+
+        <div class="food-card resgate-border">
+            <div class="info">
+                <h4>Marmita Executiva</h4>
+                <p>Arroz, feijão, frango (Excedente almoço)</p>
+                <div class="price-tag" style="text-align: left; margin-top: 5px;">
+                    <span class="old-price">R$ 28,00</span>
+                    <span class="new-price">R$ 9,00</span>
+                </div>
+            </div>
+            <button class="btn-buy btn-resgate" onclick="addToCart('Marmita Resgate', 9.00, 40)">RESGATAR</button>
+        </div>
+
+        <div class="category-title">CARDÁPIO REGULAR</div>
+        
+        <div class="food-card">
+            <div class="info">
+                <h4>X-Burger Retro</h4>
+                <p>Carne, queijo e molho especial</p>
+                <span class="new-price">R$ 22,00</span>
+            </div>
+            <button class="btn-buy" onclick="addToCart('X-Burger', 22.00, 10)">COMPRAR</button>
+        </div>
+
+        <div class="food-card">
+            <div class="info">
+                <h4>Pizza Brotinho</h4>
+                <p>Calabresa ou Queijo</p>
+                <span class="new-price">R$ 18,00</span>
+            </div>
+            <button class="btn-buy" onclick="addToCart('Pizza', 18.00, 10)">COMPRAR</button>
+        </div>
+    </div>
+
+    <div id="page-carrinho" class="page">
+        <div class="category-title">SEUS ITENS SELECIONADOS</div>
+        <div id="cart-list" style="min-height: 200px;">
+            <p style="text-align: center; color: #555; margin-top: 50px;">Carrinho vazio...</p>
+        </div>
+        <hr style="border-color: #333;">
+        <div style="padding: 10px; text-align: right;">
+            <h3 style="color: var(--neon-blue);">TOTAL: R$ <span id="total-price">0.00</span></h3>
+            <button class="btn-buy" style="width: 100%; padding: 15px; font-size: 1rem;" onclick="checkout()">FINALIZAR PEDIDO</button>
+        </div>
+    </div>
+
+    <div id="page-perfil" class="page">
+        <div class="category-title">STATUS DO JOGADOR</div>
+        <div class="food-card" style="flex-direction: column; align-items: flex-start;">
+            <p><strong>USUÁRIO:</strong> ECO_HERO_2026</p>
+            <p><strong>NÍVEL:</strong> 12</p>
+            <p><strong>COMIDA SALVA:</strong> 14.5 Kg</p>
+        </div>
+        <button class="btn-buy" style="background: var(--neon-pink); width: 100%; box-shadow: 3px 3px 0 #8a0045;" onclick="alert('Configurações em breve!')">CONFIGURAÇÕES</button>
+    </div>
+
+    <footer>
+        <p>> ECO-RESGATE ARCADE v2.0 <</p>
+        <p>REDUZA O LIXO, AUMENTE O LUCRO</p>
+    </footer>
+</div>
+
+<script>
+    let cart = [];
+    let xp = 1240;
+
+    function showPage(pageId) {
+        // Alternar abas
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        
+        document.getElementById('page-' + pageId).classList.add('active');
+        document.getElementById('btn-' + pageId).classList.add('active');
+    }
+
+    function addToCart(name, price, points) {
+        cart.push({ name, price, points });
+        updateCart();
+        
+        // Feedback visual
+        alert(name + " adicionado ao carrinho!");
+    }
+
+    function updateCart() {
+        const cartList = document.getElementById('cart-list');
+        const cartQty = document.getElementById('cart-qty');
+        const totalPrice = document.getElementById('total-price');
+        
+        cartQty.innerText = cart.length;
+        
+        if(cart.length === 0) {
+            cartList.innerHTML = '<p style="text-align: center; color: #555; margin-top: 50px;">Carrinho vazio...</p>';
+            totalPrice.innerText = "0.00";
+            return;
+        }
+
+        let html = "";
+        let total = 0;
+        cart.forEach((item, index) => {
+            total += item.price;
+            html += `
+                <div class="food-card" style="margin-bottom: 5px;">
+                    <div class="info">
+                        <h4>${item.name}</h4>
+                        <span class="new-price">R$ ${item.price.toFixed(2)}</span>
+                    </div>
+                    <button class="btn-buy" style="background:#ff4444; box-shadow: 2px 2px 0 #8b0000;" onclick="removeItem(${index})">X</button>
+                </div>
+            `;
+        });
+        
+        cartList.innerHTML = html;
+        totalPrice.innerText = total.toFixed(2);
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        updateCart();
+    }
+
+    function checkout() {
+        if(cart.length === 0) {
+            alert("Carrinho vazio!");
+            return;
+        }
+        
+        let earnedXp = cart.reduce((acc, item) => acc + item.points, 0);
+        xp += earnedXp;
+        document.getElementById('xp-points').innerText = xp;
+        
+        alert("PEDIDO REALIZADO!\nVocê ganhou " + earnedXp + " pontos de XP por salvar comida!");
+        cart = [];
+        updateCart();
+        showPage('loja');
+    }
+</script>
+
+</body>
+</html>
